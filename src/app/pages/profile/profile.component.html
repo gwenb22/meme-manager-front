@@ -1,0 +1,149 @@
+<div class="page-container">
+ 
+  <div class="content-wrapper max-w-4xl">
+    
+    @if (currentUser) {
+       <!-- Profile Header Card -->
+       <div class="glass-panel mb-8 bg-white p-0 overflow-hidden flex flex-col md:flex-row shadow-sm">
+          
+          <!-- Cover & Avatar -->
+          <div class="relative w-full md:w-1/3 min-h-[200px] bg-gradient-to-br from-blue-50 to-indigo-50 flex items-center justify-center p-8">
+             <div class="relative group">
+                <div class="w-32 h-32 rounded-full overflow-hidden shadow-lg border-4 border-white bg-white">
+                   @if (avatarPreview) {
+                       <img [src]="avatarPreview" class="w-full h-full object-cover">
+                   } @else if (currentUser.avatar) {
+                       <img [src]="getAvatarUrl(currentUser.avatar)" class="w-full h-full object-cover">
+                   } @else {
+                     <div class="w-full h-full flex items-center justify-center bg-system-gray/10 text-4xl text-system-gray font-medium">
+                       {{ (currentUser.first_name?.[0] || currentUser.email[0]).toUpperCase() }}
+                     </div>
+                   }
+                </div>
+                
+                @if (isEditing) {
+                  <button (click)="fileInput.click()" class="absolute bottom-0 right-0 bg-system-blue text-white p-2 rounded-full shadow-md hover:scale-110 transition-transform">
+                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                     </svg>
+                  </button>
+                  <input #fileInput type="file" (change)="onFileChange($event)" class="hidden" accept="image/*">
+                }
+             </div>
+          </div>
+
+          <!-- Info Area -->
+          <div class="p-8 w-full md:w-2/3 flex flex-col justify-center">
+             <div class="flex justify-between items-start mb-6">
+                <div>
+                   <h1 class="text-3xl font-bold text-system-black mb-1">
+                      {{ currentUser.first_name }} {{ currentUser.last_name }}
+                   </h1>
+                   <div class="text-system-gray">{{ currentUser.email }}</div>
+                </div>
+
+                @if (!isEditing) {
+                  <button (click)="toggleEditMode()" class="btn-secondary">
+                    Éditer
+                  </button>
+                }
+             </div>
+
+             <!-- Basic Stats -->
+             @if (!isEditing) {
+               <div class="flex gap-8 border-t border-system-gray/10 pt-6">
+                  <div>
+                     <div class="text-2xl font-bold text-system-black">{{ userMemes.length }}</div>
+                     <div class="text-xs font-semibold text-system-gray uppercase tracking-wide">MEMES</div>
+                  </div>
+               </div>
+             }
+
+             <!-- Edit Form -->
+             @if (isEditing) {
+                <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="space-y-6 w-full">
+                     @if (error) {
+                       <div class="text-red-500 text-sm bg-red-50 p-3 rounded-lg">{{ error }}</div>
+                     }
+
+                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                           <label class="text-xs font-semibold text-system-gray uppercase">Prénom</label>
+                           <input type="text" formControlName="first_name" class="w-full">
+                        </div>
+                        <div class="space-y-1">
+                           <label class="text-xs font-semibold text-system-gray uppercase">Nom</label>
+                           <input type="text" formControlName="last_name" class="w-full">
+                        </div>
+                     </div>
+                     
+                     <!-- Quick Emoji Avatar -->
+                     <div class="space-y-2">
+                        <label class="text-xs font-semibold text-system-gray uppercase">Avatars Rapides</label>
+                        <div class="flex flex-wrap gap-2">
+                            @for (emoji of emojis; track emoji) {
+                                <button type="button" (click)="onEmojiSelected(emoji)" class="w-8 h-8 flex items-center justify-center bg-system-gray/5 hover:bg-system-blue/10 rounded-lg text-lg transition-colors">
+                                    {{ emoji }}
+                                </button>
+                            }
+                        </div>
+                     </div>
+
+                     <div class="flex items-center gap-3 pt-4">
+                        <button type="button" (click)="cancelEdit()" class="btn-secondary">Annuler</button>
+                        <button type="submit" [disabled]="isSaving || profileForm.invalid" class="btn-primary">
+                           {{ isSaving ? 'Enregistrement...' : 'Enregistrer' }}
+                        </button>
+                     </div>
+                </form>
+
+                <!-- Danger Zone -->
+                <div class="mt-8 pt-8 border-t border-red-100">
+                   <h4 class="text-xs font-bold text-red-500 uppercase tracking-widest mb-4">Zone de Danger</h4>
+                   <button type="button" (click)="onDeleteAccount()" class="btn-destructive w-full flex items-center justify-center gap-2">
+                      <span>🗑</span>
+                      <span>Supprimer mon compte définitivement</span>
+                   </button>
+                </div>
+             }
+          </div>
+       </div>
+
+       <!-- Archives -->
+       <h3 class="text-lg font-bold text-system-black mb-4 px-1">Mes Archives</h3>
+       
+       @if (isLoading) {
+         <div class="flex justify-center p-12">
+           <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-system-blue"></div>
+         </div>
+       } @else if (userMemes.length === 0) {
+          <div class="glass-panel text-center py-16 bg-white border border-dashed border-system-gray/20">
+              <div class="text-4xl mb-3 opacity-30">📂</div>
+              <p class="text-system-gray text-sm">Aucun meme sauvegardé.</p>
+          </div>
+       } @else {
+         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            @for (meme of userMemes; track meme.id) {
+                <div (click)="onMemeClicked(meme)" class="aspect-square bg-white rounded-xl shadow-sm border border-system-gray/10 overflow-hidden cursor-pointer hover:shadow-md transition-all group relative">
+                     <img [src]="directusService.getAssetUrl(meme.image)" class="w-full h-full object-cover">
+                     <!-- Hover Overlay -->
+                     <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <div class="bg-white/90 backdrop-blur text-system-black text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                           Ouvrir
+                        </div>
+                     </div>
+                </div>
+            }
+         </div>
+       }
+
+    } @else {
+      <!-- Not Logged In -->
+      <div class="glass-panel text-center max-w-lg mx-auto mt-20 p-12">
+          <h2 class="text-2xl font-bold text-system-black mb-2">Connexion Requise</h2>
+          <p class="text-system-gray mb-8">Connectez-vous pour accéder à votre profil.</p>
+          <a routerLink="/login" class="btn-primary inline-flex">Se connecter</a>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,24 @@
+<!-- Apple Style Root Layout -->
+<div class="min-h-screen bg-system-background text-system-black font-sans selection:bg-system-blue/20 selection:text-system-blue">
+  <app-navbar></app-navbar>
+  
+  <main class="relative z-10 pt-6 pb-20">
+    <router-outlet></router-outlet>
+  </main>
+  
+  <!-- Minimal Footer -->
+  <footer class="py-8 text-center text-xs text-system-gray border-t border-system-gray/10 bg-white/50 backdrop-blur-xl">
+    <p>Meme Manager © 2026</p>
+  </footer>
+</div>
+
+<!-- Loading global -->
+<div
+  *ngIf="loadingService.loading$ | async"
+  class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+>
+  <div class="bg-white p-6 rounded-lg shadow-lg">
+    <app-spinner class="mr-3"></app-spinner>
+    <span class="text-gray-700">Chargement...</span>
+  </div>
+</div>

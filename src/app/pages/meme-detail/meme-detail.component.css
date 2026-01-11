@@ -1,0 +1,11 @@
+/* Styles spécifiques au composant meme-detail */
+
+.meme-image {
+  max-height: 70vh;
+}
+
+@media (max-width: 768px) {
+  .meme-image {
+    max-height: 50vh;
+  }
+}

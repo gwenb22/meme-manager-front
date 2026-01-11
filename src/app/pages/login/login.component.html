@@ -1,0 +1,146 @@
+<div class="page-container items-center justify-center bg-system-background">
+  
+  <div class="max-w-sm w-full relative z-10">
+     <!-- Apple-style Card -->
+     <div class="glass-panel p-8 md:p-10 shadow-apple bg-white">
+      
+       <div class="text-center mb-8">
+          <div class="inline-flex items-center justify-center w-12 h-12 bg-system-blue rounded-xl mb-4 shadow-lg shadow-system-blue/20">
+            <span class="text-2xl font-bold text-white">M</span>
+          </div>
+          <h2 class="text-2xl font-bold text-system-black">
+            {{ isLoginMode ? 'Connexion' : 'Créer un compte' }}
+          </h2>
+          <p class="mt-2 text-sm text-system-gray">
+            {{ isLoginMode ? 'Bienvenue à nouveau.' : 'Rejoignez la communauté.' }}
+          </p>
+       </div>
+
+        @if (errorMessage) {
+          <div class="bg-red-50 text-red-600 p-3 rounded-lg text-xs text-center mb-6 font-medium border border-red-100">
+            {{ errorMessage }}
+          </div>
+        }
+
+        @if (isLoginMode) {
+          <form class="space-y-5" [formGroup]="loginForm" (ngSubmit)="onLogin()">
+            <div class="space-y-4">
+              <div>
+                <label for="email" class="sr-only">Email</label>
+                <input
+                  id="email"
+                  type="email"
+                  formControlName="email"
+                  class="block w-full"
+                  placeholder="Email"
+                />
+              </div>
+
+              <div>
+                <label for="password" class="sr-only">Mot de passe</label>
+                <input
+                  id="password"
+                  type="password"
+                  formControlName="password"
+                  class="block w-full"
+                  placeholder="Mot de passe"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              [disabled]="!loginForm.valid || isLoading"
+              class="w-full btn-primary py-3 text-base"
+            >
+              @if (isLoading) {
+                <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+              }
+              Connexion
+            </button>
+          </form>
+        } @else {
+          <form class="space-y-5" [formGroup]="registerForm" (ngSubmit)="onRegister()">
+            <div class="space-y-4">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="first_name" class="sr-only">Prénom</label>
+                  <input
+                    id="first_name"
+                    type="text"
+                    formControlName="first_name"
+                    placeholder="Prénom"
+                    class="block w-full"
+                  />
+                </div>
+                <div>
+                  <label for="last_name" class="sr-only">Nom</label>
+                  <input
+                    id="last_name"
+                    type="text"
+                    formControlName="last_name"
+                    placeholder="Nom"
+                    class="block w-full"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="reg-email" class="sr-only">Email</label>
+                <input
+                  id="reg-email"
+                  type="email"
+                  formControlName="email"
+                  placeholder="Email"
+                  class="block w-full"
+                />
+              </div>
+
+              <div>
+                <label for="reg-password" class="sr-only">Mot de passe</label>
+                <input
+                  id="reg-password"
+                  type="password"
+                  formControlName="password"
+                  placeholder="Mot de passe"
+                  class="block w-full"
+                />
+              </div>
+
+              <div>
+                <label for="confirmPassword" class="sr-only">Confirmer</label>
+                <input
+                  id="confirmPassword"
+                  type="password"
+                  formControlName="confirmPassword"
+                  placeholder="Confirmer mot de passe"
+                  class="block w-full"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              [disabled]="!registerForm.valid || isLoading"
+              class="w-full btn-primary py-3 text-base"
+            >
+              @if (isLoading) {
+                <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+              }
+              Créer compte
+            </button>
+          </form>
+        }
+
+        <div class="text-center mt-8">
+          <button
+            type="button"
+            (click)="toggleMode()"
+            class="text-system-blue hover:text-system-blue/80 text-sm font-medium transition-colors"
+          >
+            {{ isLoginMode ? 'Créer un compte' : 'J\'ai déjà un compte' }}
+          </button>
+        </div>
+      </div>
+  </div>
+</div>

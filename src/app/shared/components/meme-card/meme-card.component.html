@@ -1,0 +1,55 @@
+<div 
+  class="glass-card h-full flex flex-col overflow-hidden cursor-pointer group bg-white border border-system-gray/20 shadow-sm hover:shadow-apple transition-all duration-300"
+  (click)="onMemeClick()"
+>
+  <!-- Image Area -->
+  <div class="relative w-full aspect-square bg-system-gray/5 overflow-hidden">
+    <img
+      [src]="getImageUrl(meme.image)"
+      [alt]="meme.title"
+      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+      loading="lazy"
+    />
+    
+    <!-- Hover Overlay -->
+    <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+
+    @if (meme.status === 'draft') {
+       <div class="absolute top-2 right-2 px-2 py-1 bg-black/50 backdrop-blur rounded text-[10px] font-bold text-white uppercase tracking-wide">
+          Brouillon
+       </div>
+    }
+  </div>
+
+  <!-- Content Area -->
+  <div class="p-4 flex flex-col flex-grow">
+     <!-- Title -->
+     <h3 class="font-bold text-system-black text-sm mb-1 line-clamp-1 group-hover:text-system-blue transition-colors">
+       {{ meme.title }}
+     </h3>
+
+     <!-- Meta -->
+     <div class="flex items-center justify-between mt-auto pt-3 border-t border-system-gray/10">
+        <div class="flex items-center gap-2">
+           <div class="w-5 h-5 rounded-full bg-system-gray/10 overflow-hidden">
+              <img 
+                 [src]="getUserAvatar() ? getImageUrl(getUserAvatar()!) : 'https://ui-avatars.com/api/?name=' + getUserName() + '&background=random'" 
+                 class="w-full h-full object-cover"
+              >
+           </div>
+           <span class="text-xs text-system-gray font-medium truncate max-w-[80px]">
+             {{ getUserName() }}
+           </span>
+        </div>
+
+        @if (showActions) {
+           <div class="flex items-center gap-2 text-xs text-system-gray">
+              <span class="flex items-center gap-1">
+                 <span>{{ meme.likes || 0 }}</span>
+                 <span class="{{ (meme.likes || 0) > 0 ? 'text-red-500' : 'text-system-gray' }}">♥</span>
+              </span>
+           </div>
+        }
+     </div>
+  </div>
+</div>

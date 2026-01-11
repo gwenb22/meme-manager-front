@@ -1,0 +1,122 @@
+<div class="page-container">
+  <div class="content-wrapper max-w-5xl">
+    
+    @if (isLoading) {
+      <div class="flex items-center justify-center py-32">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-system-blue"></div>
+      </div>
+    }
+
+    @if (error) {
+      <div class="text-center py-20">
+        <h2 class="text-xl font-bold text-system-black mb-2">Erreur</h2>
+        <p class="text-system-gray mb-6">{{ error }}</p>
+        <button (click)="goBack()" class="btn-primary">Retour</button>
+      </div>
+    }
+
+    @if (meme && !isLoading && !error) {
+      <!-- Back Navigation -->
+      <button
+        (click)="goBack()"
+        class="mb-8 inline-flex items-center text-system-gray hover:text-system-black transition-colors text-sm font-medium"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Retour
+      </button>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Image Column -->
+        <div class="lg:col-span-2">
+          <div class="glass-panel p-0 overflow-hidden bg-white shadow-apple flex items-center justify-center min-h-[400px]">
+             <img
+              [src]="getImageUrl(meme.image)"
+              [alt]="meme.title"
+              class="w-full h-auto object-contain max-h-[80vh]"
+            />
+          </div>
+        </div>
+
+        <!-- Info Column -->
+        <div class="space-y-8">
+          <div>
+            <div class="flex flex-wrap gap-2 mb-4">
+               @for (tag of meme.tags; track tag.id) {
+                 <span class="px-3 py-1 bg-system-gray/10 text-system-gray text-xs font-semibold rounded-full">
+                    #{{ getTagFromMemeTag(tag).name }}
+                 </span>
+               }
+            </div>
+            <h1 class="text-3xl font-bold text-system-black leading-tight mb-2">
+              {{ meme.title }}
+            </h1>
+            <div class="text-sm text-system-gray">
+               Publié {{ getRelativeTime(meme.date_created) }}
+            </div>
+          </div>
+
+          <!-- User Card -->
+          <div class="flex items-center gap-4 p-4 rounded-xl bg-white border border-system-gray/10 shadow-sm">
+             <div class="w-12 h-12 rounded-full overflow-hidden bg-system-gray/10 flex-shrink-0">
+               @if (getUserAvatar(); as avatar) {
+                 <img [src]="avatar" class="w-full h-full object-cover">
+               } @else {
+                 <img [src]="'https://ui-avatars.com/api/?name=' + getUserName() + '&background=random'" class="w-full h-full object-cover">
+               }
+             </div>
+             <div>
+               <div class="text-sm font-bold text-system-black">{{ getUserName() }}</div>
+               <div class="text-xs text-system-gray">Auteur</div>
+             </div>
+          </div>
+
+          <!-- Stats -->
+          <div class="grid grid-cols-2 gap-4">
+             <div class="bg-white p-4 rounded-xl border border-system-gray/10 text-center">
+                <div class="text-xl font-bold text-system-black">{{ meme.views }}</div>
+                <div class="text-xs text-system-gray font-medium uppercase">Vues</div>
+             </div>
+             <div class="bg-white p-4 rounded-xl border border-system-gray/10 text-center">
+                <div class="text-xl font-bold text-system-black">{{ meme.likes }}</div>
+                <div class="text-xs text-system-gray font-medium uppercase">J'aime</div>
+             </div>
+          </div>
+
+          <div class="space-y-3">
+             @if (currentUser) {
+              <button
+                (click)="onLike()"
+                [class]="'w-full btn-primary ' + (isLiked ? 'bg-red-500 hover:bg-red-600' : '')"
+              >
+                <span>{{ isLiked ? 'J\'aime déjà' : 'J\'aime' }}</span>
+                <span class="text-lg">{{ isLiked ? '❤️' : '🤍' }}</span>
+              </button>
+             } @else {
+                <a routerLink="/login" class="w-full btn-secondary text-center">
+                  Se connecter pour aimer
+                </a>
+             }
+
+             <button (click)="shareUrl()" class="w-full btn-secondary">
+               Partager ce meme
+             </button>
+          </div>
+
+          <!-- Edit/Delete -->
+           @if (canEditMeme()) {
+            <div class="pt-6 border-t border-system-gray/10 flex gap-3">
+              <button (click)="onEdit()" class="flex-1 btn-secondary text-xs">
+                 Modifier
+              </button>
+              <button (click)="onDelete()" class="flex-1 btn-destructive text-xs">
+                 Supprimer
+              </button>
+            </div>
+           }
+        </div>
+      </div>
+    }
+  </div>
+</div>

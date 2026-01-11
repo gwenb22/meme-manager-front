@@ -1,0 +1,78 @@
+<div class="w-full">
+  @if (!selectedFile) {
+    <!-- Zone de upload -->
+    <div
+      class="border-2 border-dashed rounded-xl p-10 text-center transition-all duration-300 group bg-system-gray/5 border-system-gray/20"
+      [class]="isDragOver ? 'border-system-blue bg-system-blue/5 scale-[1.01]' : 'hover:border-system-blue/30 hover:bg-system-gray/10'"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <div class="mx-auto w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm group-hover:shadow-md transition-all">
+         <span class="text-3xl opacity-60 group-hover:opacity-100 transition-opacity">☁️</span>
+      </div>
+
+      <h3 class="text-lg font-bold text-system-black mb-1">
+        Glisser-déposer une image
+      </h3>
+
+      <p class="text-system-gray text-sm mb-6 max-w-xs mx-auto">
+        PNG, JPG ou GIF jusqu'à {{ maxSize / 1024 / 1024 }}MB
+      </p>
+
+      <input
+        type="file"
+        [accept]="acceptedTypes"
+        (change)="onFileSelected($event)"
+        class="hidden"
+        #fileInput
+      />
+
+      <button
+        type="button"
+        (click)="fileInput.click()"
+        class="btn-secondary text-sm font-semibold mx-auto"
+      >
+        Choisir un fichier
+      </button>
+    </div>
+  } @else {
+    <!-- Preview de l'image -->
+    <div class="relative group rounded-xl overflow-hidden border border-system-gray/10 shadow-sm bg-white">
+      
+      <div class="h-64 md:h-80 bg-system-gray/5 flex items-center justify-center relative">
+        <img
+            [src]="previewUrl"
+            [alt]="selectedFile.name"
+            class="h-full w-full object-contain p-4"
+        />
+      </div>
+
+      <!-- Informations du fichier (Bottom Bar) -->
+      <div class="bg-white border-t border-system-gray/10 p-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+           <div class="h-10 w-10 bg-system-blue/10 rounded-lg flex items-center justify-center text-system-blue font-bold text-xs uppercase">
+              IMG
+           </div>
+           <div>
+             <p class="font-bold text-system-black text-sm truncate max-w-[150px]">{{ selectedFile.name }}</p>
+             <p class="text-xs text-system-gray">
+               {{ (selectedFile.size / 1024 / 1024).toFixed(2) }} MB
+             </p>
+           </div>
+        </div>
+
+        <button
+          type="button"
+          (click)="removeFile()"
+          class="p-2 text-system-gray hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+          title="Supprimer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  }
+</div>

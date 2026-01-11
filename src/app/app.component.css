@@ -1,0 +1,10 @@
+/* Navigation styles */
+nav a.router-link-active {
+  color: rgb(37 99 235);
+  border-bottom: 2px solid rgb(37 99 235);
+}
+
+/* Main content styles */
+main {
+  padding-top: 0;
+}

@@ -1,0 +1,146 @@
+<div class="page-container">
+  <div class="content-wrapper max-w-2xl">
+    <div class="glass-panel">
+        
+        <!-- Header -->
+        <div class="mb-8 text-center">
+          <h1 class="text-3xl font-bold tracking-tight mb-2 text-system-black">
+            {{ isEditMode ? 'Modifier' : 'Nouveau Meme' }}
+          </h1>
+          <p class="text-system-gray text-sm">
+            {{ isEditMode ? 'Mettez à jour les informations.' : 'Ajoutez une image à votre collection.' }}
+          </p>
+        </div>
+
+        <!-- Message d'erreur -->
+        @if (error) {
+          <div class="bg-red-50 text-red-600 p-4 rounded-lg text-center mb-6 text-sm font-medium border border-red-100">
+             {{ error }}
+          </div>
+        }
+
+        <!-- Formulaire -->
+        <form [formGroup]="memeForm" (ngSubmit)="onSubmit()" class="space-y-8">
+          <!-- Upload d'image -->
+          @if (!isEditMode) {
+            <div class="space-y-4">
+              <label class="block text-sm font-semibold text-system-black">
+                Image
+              </label>
+              
+              @if (!imagePreview) {
+                  <div class="relative group">
+                    <app-upload-zone
+                      (fileSelected)="onFileSelected($event)"
+                      (error)="onFileError($event)"
+                      class="block"
+                    ></app-upload-zone>
+                  </div>
+              } @else {
+                  <!-- Simple Preview -->
+                  <div class="rounded-xl overflow-hidden relative group border border-system-gray/10 bg-white shadow-sm">
+                      <img [src]="imagePreview" class="w-full h-auto max-h-[400px] object-contain mx-auto">
+                      
+                      <!-- Change Image Button -->
+                      <button type="button" (click)="imagePreview = null; selectedFile = null" class="absolute top-3 right-3 bg-black/50 hover:bg-black/70 text-white rounded-full p-1.5 transition-colors backdrop-blur-md">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                          </svg>
+                      </button>
+                  </div>
+              }
+            </div>
+          }
+
+          <!-- Titre -->
+          <div class="space-y-2">
+            <label for="title" class="block text-sm font-semibold text-system-black">
+              Titre
+            </label>
+            <input
+              id="title"
+              type="text"
+              formControlName="title"
+              placeholder="Donnez un titre..."
+              class="w-full"
+            />
+            @if (memeForm.get('title')?.errors && memeForm.get('title')?.touched) {
+               <div class="text-red-500 text-xs mt-1">
+                  @if (memeForm.get('title')?.errors?.['required']) { Titre requis }
+                  @if (memeForm.get('title')?.errors?.['maxlength']) { Trop long (max 255) }
+               </div>
+            }
+          </div>
+
+          <!-- Tags -->
+          <div class="space-y-3">
+            <label class="block text-sm font-semibold text-system-black">
+              Tags
+            </label>
+
+            @if (availableTags.length > 0) {
+              <div class="flex flex-wrap gap-2">
+                @for (tag of availableTags; track tag.id) {
+                  <button
+                    type="button"
+                    (click)="onTagToggle(tag)"
+                    [class]="'px-4 py-1.5 rounded-full text-xs font-medium transition-all ' +
+                            (isTagSelected(tag)
+                              ? 'bg-system-blue text-white shadow-md'
+                              : 'bg-system-gray/10 text-system-gray hover:bg-system-gray/20')"
+                  >
+                    #{{ tag.name }}
+                  </button>
+                }
+              </div>
+            } @else {
+              <div class="text-system-gray text-xs animate-pulse">
+                Chargement des tags...
+              </div>
+            }
+          </div>
+
+          <!-- Statut -->
+          <div class="space-y-2">
+            <label class="block text-sm font-semibold text-system-black">
+              Visibilité
+            </label>
+            <div class="relative">
+                <select
+                formControlName="status"
+                class="w-full appearance-none"
+                >
+                <option value="published">Public</option>
+                <option value="draft">Brouillon (Privé)</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-system-gray">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex items-center justify-between pt-6 border-t border-system-gray/10">
+            <button
+              type="button"
+              (click)="cancel()"
+              class="text-system-gray hover:text-system-black text-sm font-medium transition-colors"
+            >
+              Annuler
+            </button>
+
+            <button
+              type="submit"
+              [disabled]="!memeForm.valid || (!selectedFile && !isEditMode) || isLoading"
+              class="btn-primary"
+            >
+               @if (isLoading) {
+                 <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+               }
+               <span>{{ isEditMode ? 'Enregistrer' : 'Publier' }}</span>
+            </button>
+          </div>
+        </form>
+    </div>
+  </div>
+</div>

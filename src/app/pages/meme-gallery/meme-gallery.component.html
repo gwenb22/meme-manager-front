@@ -1,0 +1,85 @@
+<div class="page-container">
+  <div class="content-wrapper">
+    <!-- Header / Search Section -->
+    <div class="glass-panel mb-8 relative overflow-visible z-20">
+      
+      <div class="flex flex-col md:flex-row justify-between items-end gap-6 mb-8 relative z-10">
+        <div>
+          <h1 class="text-3xl md:text-4xl font-bold tracking-tight mb-2 text-system-black">
+            Galerie
+          </h1>
+          <p class="text-system-gray font-medium text-sm">
+            Toutes vos images, au même endroit.
+          </p>
+        </div>
+
+        <div class="flex gap-4">
+           <!-- Filters -->
+           <button class="btn-secondary">
+              <span>Filtres</span>
+           </button>
+        </div>
+      </div>
+
+      <app-search-bar 
+        (searchChanged)="onSearch($event)"
+        (tagsChanged)="onTagsChanged($event)"
+      ></app-search-bar>
+    </div>
+
+    <!-- Gallery Grid -->
+    @if (error) {
+      <div class="glass-panel text-center py-16 bg-red-50/50 border-red-100">
+        <div class="text-4xl mb-4">⚠️</div>
+        <h3 class="text-lg font-bold text-system-black mb-2">Erreur de Connexion</h3>
+        <p class="text-red-500 text-sm mb-6">{{ error }}</p>
+        <button (click)="loadMemes()" class="btn-primary">
+          Réinitialiser
+        </button>
+      </div>
+    }
+
+    <!-- Initial Loading Spinner -->
+    @if (isLoading && memes.length === 0) {
+      <div class="flex flex-col items-center justify-center py-32 space-y-4">
+         <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-system-blue"></div>
+         <span class="text-system-gray text-sm font-medium">Chargement...</span>
+      </div>
+    } 
+
+    <!-- Content Grid -->
+    @if (memes.length > 0 || (!isLoading && !error && memes.length === 0)) {
+       @if (memes.length === 0 && !isLoading) {
+        <div class="glass-panel text-center py-24">
+           <div class="mb-4 text-4xl opacity-20">🔍</div>
+           <h3 class="text-xl font-bold text-system-black mb-2">Aucun Résultat</h3>
+           <p class="text-system-gray text-sm">Essayez une nouvelle recherche.</p>
+        </div>
+      } @else {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          @for (meme of memes; track meme.id) {
+            <app-meme-card 
+              [meme]="meme" 
+              (memeClicked)="onMemeClicked($event)"
+              class="h-full block transform transition-all duration-300 hover:-translate-y-1"
+            ></app-meme-card>
+          }
+        </div>
+        
+        <!-- Pagination / Load More -->
+        @if (hasMore) {
+          <div class="mt-12 flex justify-center">
+             <button (click)="loadMore()" [disabled]="isLoading" class="btn-secondary min-w-[200px]">
+                @if (isLoading) {
+                   <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-system-black mr-2"></div>
+                   Chargement...
+                } @else {
+                   Charger plus
+                }
+             </button>
+          </div>
+        }
+      }
+    }
+  </div>
+</div>

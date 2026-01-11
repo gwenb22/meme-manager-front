@@ -1,0 +1,77 @@
+<nav class="fixed top-0 left-0 right-0 z-50 bg-white/70 backdrop-blur-xl border-b border-system-gray/10">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-16">
+      
+      <!-- Logo Area -->
+      <a routerLink="/gallery" class="flex items-center gap-2 group">
+         <div class="w-8 h-8 bg-system-black rounded-lg flex items-center justify-center text-white font-bold text-lg">
+           M
+         </div>
+         <span class="font-bold text-lg text-system-black tracking-tight">MemeManager</span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <div class="hidden md:flex items-center gap-6">
+        <a routerLink="/gallery" routerLinkActive="text-system-blue" class="text-sm font-medium text-system-gray hover:text-system-black transition-colors">
+           Galerie
+        </a>
+        
+        @if (isAuthenticated) {
+            <a routerLink="/create-meme" routerLinkActive="text-system-blue" class="text-sm font-medium text-system-gray hover:text-system-black transition-colors">
+               Créer
+            </a>
+            <a routerLink="/profile" routerLinkActive="text-system-blue" class="text-sm font-medium text-system-gray hover:text-system-black transition-colors">
+               Profil
+            </a>
+        }
+      </div>
+
+      <!-- User Actions / Connect -->
+      <div class="hidden md:flex items-center gap-4">
+         @if (isAuthenticated && currentUser) {
+            <div class="flex items-center gap-3 pl-4 border-l border-system-gray/20">
+                <span class="text-sm font-medium text-system-black">
+                   {{ currentUser.first_name || currentUser.email }}
+                </span>
+                <button (click)="onLogout()" class="text-sm font-medium text-system-gray hover:text-red-500 transition-colors">
+                   Sortir
+                </button>
+            </div>
+         } @else {
+            <a routerLink="/login" class="btn-primary text-xs px-4 py-2">
+               Connexion
+            </a>
+         }
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button (click)="toggleMobileMenu()" class="md:hidden text-system-black p-2 rounded-lg hover:bg-system-gray/10 transition-colors">
+         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+             @if (!isMobileMenuOpen) {
+               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+             } @else {
+               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+             }
+         </svg>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Mobile Menu Backdrop -->
+  @if (isMobileMenuOpen) {
+    <div class="md:hidden absolute top-16 left-0 right-0 bg-white border-b border-system-gray/10 shadow-lg">
+       <div class="p-6 space-y-4">
+           <a routerLink="/gallery" (click)="closeMobileMenu()" class="block text-lg font-medium text-system-black">Galerie</a>
+           @if (isAuthenticated) {
+              <a routerLink="/create-meme" (click)="closeMobileMenu()" class="block text-lg font-medium text-system-black">Créer</a>
+              <a routerLink="/profile" (click)="closeMobileMenu()" class="block text-lg font-medium text-system-black">Profil</a>
+              <div class="h-[1px] bg-system-gray/10 my-2"></div>
+              <button (click)="onLogout()" class="block w-full text-left text-lg font-medium text-red-500">Déconnexion</button>
+           } @else {
+              <a routerLink="/login" (click)="closeMobileMenu()" class="block w-full text-center mt-4 btn-primary">Connexion</a>
+           }
+       </div>
+    </div>
+  }
+</nav>
